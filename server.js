@@ -263,6 +263,44 @@ function resolveStream(id, kind) {
   streamCache.set(key, { at: Date.now(), promise });
   return promise;
 }
+// En la nube YouTube rechaza (403) la lectura directa desde IPs de servidores, pero yt-dlp sí logra bajar el archivo:
+// se prepara en una caché temporal y se sirve desde ahí (con Range, para poder adelantar y retroceder).
+const CACHE = path.join(DATA, 'cache');
+const cacheJobs = new Map(); // "id.kind" -> Promise<ruta>
+const CACHE_MAX_BYTES = 1.5 * 1024 * 1024 * 1024, CACHE_MAX_AGE = 12 * 3600 * 1000;
+function cacheFile(id, kind) {
+  const re = new RegExp('^' + id.replace(/[-]/g, '\\-') + '\\.' + kind + '\\.[a-z0-9]+$');
+  try { return fs.readdirSync(CACHE).find((f) => re.test(f) && !/\.(part|ytdl|temp)$/.test(f)) || null; } catch { return null; }
+}
+function sweepCache() {
+  try {
+    const files = fs.readdirSync(CACHE).map((f) => { const p = path.join(CACHE, f); const st = fs.statSync(p); return { p, t: st.mtimeMs, n: st.size }; }).sort((a, b) => a.t - b.t);
+    let total = files.reduce((a, f) => a + f.n, 0);
+    for (const f of files) {
+      if (total > CACHE_MAX_BYTES || Date.now() - f.t > CACHE_MAX_AGE) { try { fs.unlinkSync(f.p); total -= f.n; } catch {} }
+    }
+  } catch {}
+}
+function cachedStream(id, kind) {
+  fs.mkdirSync(CACHE, { recursive: true });
+  const have = cacheFile(id, kind);
+  if (have) { const p = path.join(CACHE, have); const now = new Date(); try { fs.utimesSync(p, now, now); } catch {} return Promise.resolve(p); }
+  const key = id + '.' + kind;
+  if (cacheJobs.has(key)) return cacheJobs.get(key);
+  const fmt = kind === 'audio'
+    ? ['-f', 'bestaudio[ext=m4a]/bestaudio/best']
+    : (engine.ffmpeg ? ['-f', 'bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720]/b', '--merge-output-format', 'mp4'] : ['-f', 'b[height<=720][ext=mp4]/b[ext=mp4]/b']);
+  const p = run(YTDLP, ytArgs(['--no-playlist', '--no-part', '-o', path.join(CACHE, id + '.' + kind + '.%(ext)s'), ...fmt, watchUrl(id)]), { timeout: 240000 })
+    .then((r) => {
+      const f = cacheFile(id, kind);
+      if (r.code !== 0 || !f) throw new Error(ytError(r.err));
+      sweepCache();
+      return path.join(CACHE, f);
+    });
+  p.then(() => cacheJobs.delete(key), () => cacheJobs.delete(key));
+  cacheJobs.set(key, p);
+  return p;
+}
 function proxyStream(req, res, info, key, url = info.url, hops = 0) {
   const headers = { ...info.headers };
   if (req.headers.range) headers.Range = req.headers.range;
@@ -435,7 +473,7 @@ function readBody(req, limit = 16384) {
   });
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
-  '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.opus': 'audio/ogg', '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.mkv': 'video/x-matroska',
+  '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.opus': 'audio/ogg', '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8' };
 const PUBLIC_ASSETS = new Set(['/manifest.webmanifest', '/sw.js', '/icon.svg', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']);
 function mediaType(it) {
@@ -598,6 +636,13 @@ async function handle(req, res) {
       const kind = url.searchParams.get('kind') === 'audio' ? 'audio' : 'video';
       if (!ID_RE.test(id)) return json(res, 400, { error: 'Identificador no válido' });
       if (!engine.ytdlp) return json(res, 503, { error: 'Falta el motor de descargas (yt-dlp)' });
+      if (CLOUD) {
+        try {
+          const f = await cachedStream(id, kind);
+          if (res.destroyed) return;
+          return sendFile(req, res, f, MIME[path.extname(f).toLowerCase()] || (kind === 'audio' ? 'audio/mp4' : 'video/mp4'), null, 'private, max-age=3600');
+        } catch (e) { return json(res, 502, { error: e.message }); }
+      }
       try {
         const info = await resolveStream(id, kind);
         if (res.destroyed) return;
