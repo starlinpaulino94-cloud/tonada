@@ -1,0 +1,5 @@
+data/
+bin/
+*.bat
+*.vbs
+*.ico
