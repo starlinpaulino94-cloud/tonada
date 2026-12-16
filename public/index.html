@@ -199,6 +199,7 @@ body.has-player .main{padding-bottom:84px}
 .bar-fill{height:100%;background:var(--accent);transition:width .4s}
 .job.done .bar-fill{background:var(--ok)}
 .job .btn{justify-self:start;margin-top:4px;height:32px}
+.jbtns{display:flex;flex-wrap:wrap;gap:8px}
 @media (max-width:699px){ .jobs{padding:0 12px} .job .cthumb{width:120px} }
 
 /* reproductor */
@@ -713,7 +714,9 @@ function renderJobs(box) {
           ['running', 'done'].includes(j.status) ? el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill', style: `width:${j.percent}%` })) : null,
           j.status === 'queued' || j.status === 'running'
             ? el('button', { class: 'btn soft', onclick: async () => { await post(`/api/jobs/${j.id}/cancel`).catch((e) => toast(e.message)); pollJobs(); } }, 'Cancelar')
-            : it ? el('button', { class: 'btn', onclick: () => playQueue([libTrack(it)], 0) }, icon('play', 'fill'), 'Reproducir') : null));
+            : it ? el('div', { class: 'jbtns' },
+              el('button', { class: 'btn', onclick: () => playQueue([libTrack(it)], 0) }, icon('play', 'fill'), 'Reproducir'),
+              remote() ? el('button', { class: 'btn soft', onclick: () => saveCopy(it) }, icon('download'), 'Guardar en el teléfono') : null) : null));
     }),
   ].filter(Boolean)));
 }
@@ -756,7 +759,7 @@ function downloadSheet(title, items) {
   opts.push({ kind: 'audio', quality: 'm4a', icon: 'music', label: 'Audio M4A', sub: 'Calidad original, la descarga más rápida' });
   if (ff) for (const q of [1080, 720, 480]) opts.push({ kind: 'video', quality: q, icon: 'video', label: `Video ${q}p`, sub: q === 1080 ? 'Alta definición, pesa más' : q === 720 ? 'Buen equilibrio' : 'Ligero, para ahorrar espacio' });
   else opts.push({ kind: 'video', quality: 720, icon: 'video', label: 'Video MP4', sub: 'Calidad estándar (instala ffmpeg para HD)' });
-  openSheet(many ? 'Descargar lista' : 'Descargar', many ? `${title} · ${items.length} videos` : title, el('div', { class: 'opts' }, opts.map((o) =>
+  openSheet(many ? 'Descargar lista' : 'Descargar', many ? `${title} · ${items.length} videos` : title, remote() ? el('p', { class: 'sub' }, saveNote(many)) : null, el('div', { class: 'opts' }, opts.map((o) =>
     el('button', { class: 'opt-btn', onclick: async () => {
       closeSheet();
       const todo = many ? items.filter((r) => !owned(r.id, o.kind)) : items;
@@ -764,7 +767,13 @@ function downloadSheet(title, items) {
       try {
         const d = await post('/api/download-many', { kind: o.kind, quality: o.quality,
           items: todo.map((r) => ({ id: r.id, title: r.title, channel: r.channel, duration: r.duration })) });
-        toast(many ? `${d.added} descargas en cola (${o.label})` + (todo.length < items.length ? `; ${items.length - todo.length} ya las tenías` : '') : 'Descarga iniciada: ' + o.label);
+        // Desde un teléfono (o cualquier dispositivo que no sea el PC) el archivo se baja al dispositivo cuando termina.
+        // En iPhone solo se hace solo con un archivo: cada uno pide un toque en "Guardar en Archivos".
+        const auto = remote() && Array.isArray(d.ids) && (platform() !== 'ios' || todo.length === 1);
+        if (auto) for (const id of d.ids) pendingSave.add(id);
+        const tail = !remote() ? '' : auto ? 'se guardará en tu teléfono al terminar' : 'al terminar, guárdalas desde Descargas';
+        toast(many ? `${d.added} descargas en cola (${o.label})` + (todo.length < items.length ? `; ${items.length - todo.length} ya las tenías` : '') + (tail ? '; ' + tail : '')
+          : (tail ? `Descargando… ${tail}` : 'Descarga iniciada: ' + o.label));
         pollJobs();
       } catch (err) { toast(err.message); }
     } }, icon(o.icon), el('span', {}, el('b', {}, o.label), el('small', {}, o.sub))))));
@@ -785,6 +794,26 @@ async function loadLibrary() {
   try { state.library = (await api('/api/library')).items; } catch { return; }
   if (state.view !== 'downloads') renderContent();
 }
+// ---- guardar en el teléfono al terminar la descarga ----
+const remote = () => !!state.status && state.status.local === false;
+const pendingSave = new Set(); // ids de las descargas pedidas desde este dispositivo que aún hay que guardar
+const saveNote = (many) => (platform() !== 'ios' ? 'Al terminar se guardará en tu teléfono, como una descarga normal.'
+  : many ? 'Al terminar, desde Descargas podrás guardarlas en tu iPhone.' : 'Al terminar te saldrá el botón para guardarla en Archivos.');
+async function runAutoSaves() {
+  if (!pendingSave.size) return 0;
+  const ready = [];
+  for (const j of state.jobs) {
+    if (!pendingSave.has(j.id)) continue;
+    if (j.status === 'done' && j.key) { pendingSave.delete(j.id); ready.push(j); }
+    else if (j.status === 'error' || j.status === 'canceled') pendingSave.delete(j.id);
+  }
+  if (!ready.length) return 0;
+  if (ready.some((j) => !state.library.some((x) => x.key === j.key))) await loadLibrary();
+  const items = ready.map((j) => state.library.find((x) => x.key === j.key)).filter(Boolean);
+  items.forEach((it, i) => setTimeout(() => saveCopy(it), i * 1500)); // escalonadas: el navegador pide permiso una sola vez
+  if (items.length && platform() !== 'ios') toast(items.length > 1 ? `Guardando ${items.length} archivos en tu teléfono…` : 'Guardando en tu teléfono…');
+  return items.length;
+}
 let pollTimer;
 async function pollJobs() {
   clearTimeout(pollTimer);
@@ -793,7 +822,8 @@ async function pollJobs() {
     const done = new Set(state.jobs.filter((j) => j.status === 'done').map((j) => j.id));
     const fresh = state.seenDone && [...done].some((id) => !state.seenDone.has(id));
     state.seenDone = done;
-    if (fresh) { await loadLibrary(); toast('Descarga lista en Mi música'); }
+    const saved = await runAutoSaves();
+    if (fresh) { await loadLibrary(); if (!saved) toast('Descarga lista en Mi música'); }
     updateBadge();
     if (state.view === 'downloads') renderContent();
   } catch { /* se reintenta abajo */ }

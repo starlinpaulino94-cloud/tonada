@@ -660,7 +660,9 @@ async function handle(req, res) {
     if (m) {
       const it = library.find((x) => x.key === m[1]);
       if (!it) return json(res, 404, { error: 'No encontrado' });
-      return sendFile(req, res, itemPath(it), mediaType(it), url.searchParams.get('dl') ? it.file : null);
+      // Al guardar en el teléfono el archivo lleva solo el título (sin el " [código de YouTube]" que usa Tonada por dentro).
+      const friendly = it.file.replace(/ \[[A-Za-z0-9_-]{11}\](\.[^.]+)$/, '$1');
+      return sendFile(req, res, itemPath(it), mediaType(it), url.searchParams.get('dl') ? friendly : null);
     }
     return json(res, 404, { error: 'No encontrado' });
   }
@@ -698,13 +700,13 @@ async function handle(req, res) {
     if (!['audio', 'video'].includes(body.kind)) return json(res, 400, { error: 'Tipo no válido' });
     if (!Array.isArray(body.items) || !body.items.length || body.items.length > 200) return json(res, 400, { error: 'Lista de descargas no válida' });
     if (!engine.ytdlp) return json(res, 503, { error: 'Falta el motor de descargas (yt-dlp)' });
-    let added = 0;
+    let added = 0; const ids = [];
     for (const it of body.items) {
       if (!it || !ID_RE.test(it.id || '')) continue;
-      addJob({ id: it.id, kind: body.kind, quality: body.quality, title: it.title, channel: it.channel, duration: it.duration });
+      ids.push(addJob({ id: it.id, kind: body.kind, quality: body.quality, title: it.title, channel: it.channel, duration: it.duration }).id);
       added++;
     }
-    return json(res, 200, { added });
+    return json(res, 200, { added, ids });
   }
   if (method === 'POST' && p === '/api/jobs/cancel-all') {
     let n = 0;
