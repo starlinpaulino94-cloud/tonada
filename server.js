@@ -554,7 +554,7 @@ function loginAllowed(ip) {
 }
 const LOGIN_HTML = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tonada</title><meta name="theme-color" content="#0f0f0f"><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tonada"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101418;color:#eef2f5;font:16px system-ui,sans-serif}
+<link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tonada"><style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#101418;color:#eef2f5;font:16px system-ui,sans-serif}
 form{width:min(320px,86vw);display:grid;gap:14px;text-align:center}h1{margin:0;font-size:28px}p{margin:0;color:#93a1ad;font-size:14px}
 input{font:inherit;font-size:28px;letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1px solid #27323c;background:#182028;color:inherit}
 button{font:inherit;font-weight:600;padding:13px;border:0;border-radius:12px;background:#ff6b5e;color:#1a0d0b}#e{color:#ff9d94;min-height:1.2em}</style>
@@ -591,7 +591,7 @@ async function handle(req, res) {
   if (!local && !hasCookie(req)) {
     if (method === 'GET' && p === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(CLOUD ? LOGIN_HTML.replace('Escribe el PIN que aparece en la app del PC (botón del teléfono).', 'Escribe tu clave de acceso.').replace('inputmode="numeric" autocomplete="one-time-code" maxlength="6"', 'type="password" autocomplete="current-password" maxlength="64"').replace('letter-spacing:.3em', 'letter-spacing:.1em') : LOGIN_HTML);
+      return res.end(CLOUD ? LOGIN_HTML.replace('Escribe el PIN que aparece en la app del PC (botón del teléfono).', 'Escribe tu clave de acceso.').replace('inputmode="numeric" autocomplete="one-time-code" maxlength="6"', 'type="password" autocomplete="current-password" maxlength="64"').replace('letter-spacing:.3em', 'letter-spacing:.1em').replace('aria-label="PIN"', 'aria-label="Clave de acceso"').replace('<input id="p"', '<input type="text" name="username" value="tonada" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;height:0;padding:0;border:0"><input name="password" id="p"') : LOGIN_HTML);
     }
     return json(res, 401, { error: 'Hace falta el PIN' });
   }

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +29,19 @@
 body:not(.side-wide){--side-w:72px}
 @media (max-width:699px){ :root,body:not(.side-wide),body.side-wide{--top:104px;--side-w:0px;--navh:56px} }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain}
+button,a,input,.chip,.cthumb,[role=button]{touch-action:manipulation}
+.icon-btn,.btn,.nv,.chip,.cthumb,.kebab,.mini-text,.p-min{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:hover){
+  .icon-btn:hover{background:var(--surface2)}
+  .btn.soft:hover{background:var(--hover)}
+  .sbtn:hover{background:var(--hover)}
+  .nv:hover{background:var(--surface2)}
+  .chip:hover{background:var(--hover)}
+  .kebab:hover{background:var(--surface2)}
+  .opt-btn:hover{background:var(--surface2)}
+}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 body.lock{overflow:hidden}
 button,input{font:inherit;color:inherit}
@@ -39,10 +52,8 @@ button{cursor:pointer}
 .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ic.fill svg{fill:currentColor;stroke:none}
 .icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:none;flex:none}
-.icon-btn:hover{background:var(--surface2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--text);color:var(--bg);font-weight:500;white-space:nowrap;text-decoration:none}
 .btn.soft{background:var(--surface2);color:var(--text)}
-.btn.soft:hover{background:var(--hover)}
 .btn.accent{background:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn .ic svg{width:20px;height:20px}
@@ -61,7 +72,6 @@ button{cursor:pointer}
 .sbox input::placeholder{color:var(--muted)}
 .sbox .icon-btn{width:32px;height:32px}
 .sbtn{width:64px;height:40px;border:1px solid var(--line);border-left:0;border-radius:0 20px 20px 0;background:var(--surface2);display:grid;place-items:center}
-.sbtn:hover{background:var(--hover)}
 @media (max-width:699px){
   .topbar{grid-template-columns:1fr auto;grid-template-rows:44px 40px;padding:6px 12px;align-content:start;gap:8px 4px}
   #btnMenu{display:none}
@@ -75,7 +85,6 @@ button{cursor:pointer}
 /* navegación lateral y barra inferior */
 .side{position:fixed;z-index:30;left:0;top:var(--top);bottom:0;width:var(--side-w);padding:0 12px;overflow-y:auto;background:var(--bg)}
 .nv{position:relative;display:flex;align-items:center;gap:24px;width:100%;height:40px;padding:0 12px;margin-bottom:2px;border:0;border-radius:10px;background:none;font-size:14px;text-align:left}
-.nv:hover{background:var(--surface2)}
 .nv.on{background:var(--surface2);font-weight:600}
 .nv .nl{flex:1}
 .nv .badge{min-width:20px;padding:1px 6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;text-align:center;font-weight:600}
@@ -93,12 +102,15 @@ body:not(.side-wide) .nv .badge{position:absolute;top:10px;right:10px;min-width:
 }
 
 /* contenido */
-.main{margin-left:var(--side-w);padding-top:var(--top);min-height:100vh}
+.main{margin-left:var(--side-w);padding-top:var(--top);min-height:100vh;min-height:100dvh}
 body.has-player .main{padding-bottom:84px}
+@media (max-width:699px){
+  .main{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
+  body.has-player .main{padding-bottom:calc(var(--navh) + 72px + env(safe-area-inset-bottom))}
+}
 .chips{position:sticky;z-index:10;top:var(--top);display:flex;gap:12px;align-items:center;overflow-x:auto;padding:12px 24px;background:var(--bg);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--surface2);font-size:14px;font-weight:500;white-space:nowrap}
-.chip:hover{background:var(--hover)}
 .chip[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .chips input{flex:1 0 140px;max-width:260px;height:32px;margin-left:auto;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
 .content{padding:8px 24px 40px}
@@ -136,7 +148,6 @@ body.has-player .main{padding-bottom:84px}
 .tag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--ok)}
 .tag .ic svg{width:14px;height:14px;stroke-width:2.4}
 .kebab{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:none}
-.kebab:hover{background:var(--surface2)}
 .card.playing .ctext h3{color:var(--accent)}
 @media (min-width:700px){
   .rows .card{flex-direction:row;gap:16px;align-items:flex-start}
@@ -197,7 +208,7 @@ body.has-player .main{padding-bottom:84px}
 #player.mini .p-scroll,#player.mini .p-main{display:contents}
 #player.mini .p-info,#player.mini .p-queue,#player.mini .p-min{display:none}
 #player.full .mini-bar,#player.full .mini-prog{display:none}
-.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;cursor:pointer}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;cursor:pointer;touch-action:none}
 .stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .stage img{object-fit:cover}
 .stage.audio video{display:none}
@@ -207,7 +218,12 @@ body.has-player .main{padding-bottom:84px}
 .p-scroll{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:24px;max-width:1720px;margin:0 auto;padding:24px}
 .p-info{display:grid;gap:12px;padding-top:12px;min-width:0}
 .seek{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.seek input{width:100%;height:18px;margin:0;accent-color:var(--accent)}
+.seek input{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer;accent-color:var(--accent)}
+.seek input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--pct,0%),var(--hover) var(--pct,0%))}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--accent)}
+.seek input::-moz-range-track{height:4px;border-radius:2px;background:var(--hover)}
+.seek input::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
+.seek input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
 .ctl-row{display:flex;align-items:center;gap:4px}
 .ctl-row .grow{flex:1}
 .ctl-row .icon-btn.pbig{width:48px;height:48px;background:var(--text);color:var(--bg)}
@@ -227,19 +243,18 @@ body.has-player .main{padding-bottom:84px}
   #player.full .p-main{display:contents}
   #player.full .stage{position:sticky;top:0;z-index:4;border-radius:0}
   .p-info{padding:12px 12px 8px}
-  .p-queue{padding:8px 0 24px}
+  .p-queue{padding:8px 0 calc(24px + env(safe-area-inset-bottom))}
   .p-queue h2{padding:0 12px}
 }
 
 /* hoja inferior y avisos */
 .sheet-back{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;align-items:end;justify-items:center}
-.sheet{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet{width:min(520px,100%);max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 @media (min-width:640px){ .sheet-back{align-items:center} .sheet{border-radius:16px} }
 .sheet h2{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
 .sheet .sub{margin:0 0 14px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .opts{display:grid;gap:2px}
 .opt-btn{display:flex;align-items:center;gap:16px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left}
-.opt-btn:hover{background:var(--surface2)}
 .opt-btn b{display:block;font-weight:500}
 .opt-btn small{color:var(--muted)}
 .pin{font-size:34px;font-weight:700;letter-spacing:.18em;font-variant-numeric:tabular-nums;margin:6px 0 12px}
@@ -247,6 +262,40 @@ body.has-player .main{padding-bottom:84px}
 .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .steps{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14.5px}
 .toast{position:fixed;left:50%;bottom:calc(var(--navh) + 88px);transform:translateX(-50%);z-index:90;max-width:min(92vw,460px);padding:12px 16px;border-radius:8px;background:var(--text);color:var(--bg);font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* pantallas táctiles: botones de al menos 44 px */
+@media (pointer:coarse){
+  .icon-btn{width:44px;height:44px}
+  .sbox .icon-btn{width:36px;height:36px}
+  .mini-bar .icon-btn{width:42px;height:42px}
+  .kebab{width:44px;height:44px;margin:-8px -10px 0 0}
+  .chip{height:38px;padding:0 14px}
+  .btn{height:42px}
+  .sec-row .btn,.job .btn{height:38px}
+  .opt-btn{padding:14px 12px}
+  .p-min{width:44px;height:44px}
+  .ctl-row .icon-btn.pbig{width:56px;height:56px}
+}
+/* teléfono en horizontal: poco alto, se aprovecha el ancho */
+@media (max-height:520px) and (orientation:landscape){
+  :root,body:not(.side-wide),body.side-wide{--navh:48px}
+  .chips{padding-top:6px;padding-bottom:6px}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:699px){
+  :root,body:not(.side-wide),body.side-wide{--top:56px}
+  .topbar{grid-template-columns:auto 1fr auto;grid-template-rows:44px}
+  .tb-left{grid-area:1/1}
+  .tb-search{grid-area:1/2}
+  .tb-right{grid-area:1/3}
+  .logo span{display:none}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:999px){
+  #player.full .p-scroll{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 16px;padding:8px 12px;align-items:start}
+  #player.full .stage{grid-column:1;grid-row:1 / span 2;top:8px;border-radius:12px}
+  #player.full .p-info{grid-column:2;grid-row:1;padding:0 0 8px}
+  #player.full .p-queue{grid-column:2;grid-row:2;padding:8px 0 calc(24px + env(safe-area-inset-bottom))}
+  #player.full .p-queue h2{padding:0}
+  #player.full .p-info h1{font-size:17px;line-height:24px}
+}
 @media (prefers-reduced-motion: reduce){ .skeleton{animation:none} .bar-fill{transition:none} }
 </style>
 </head>
@@ -388,13 +437,40 @@ function avatar(name) {
 const thumbOf = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 // ---------- hoja inferior ----------
+// Cada capa abierta (hoja, reproductor, lista) añade una entrada al historial; así el botón Atrás del teléfono cierra la capa
+// en vez de salir de la app. Si una capa se abre justo mientras otra se está quitando, su entrada espera a que termine el retroceso.
+const layers = [], queued = []; let skipPop = 0, settleTimer;
+function flushPushes() { clearTimeout(settleTimer); skipPop = 0; while (queued.length) { history.pushState({ tl: queued.shift() }, ''); } }
+function pushLayer(name) { layers.push(name); if (skipPop > 0) queued.push(name); else history.pushState({ tl: name }, ''); }
+function dropLayer(name) { // la capa se cerró desde la pantalla: se quita también del historial
+  const i = layers.lastIndexOf(name);
+  if (i < 0) return;
+  const q = queued.lastIndexOf(name);
+  if (q >= 0) { queued.splice(q, 1); layers.splice(i, 1); return; } // todavía no estaba en el historial
+  if (i !== layers.length - 1) { layers[i] = 'stale'; return; }
+  layers.pop(); skipPop++; history.back();
+  clearTimeout(settleTimer); settleTimer = setTimeout(flushPushes, 700);
+}
+function closeByName(name) {
+  if (name === 'sheet' && !$('#sheetBack').hidden) { $('#sheetBack').hidden = true; return true; }
+  if (name === 'player' && state.mode === 'full' && !player.hidden) { setMode('mini', true); return true; }
+  if (name === 'playlist' && state.view === 'playlist') { closePlaylist(true); return true; }
+  return false;
+}
+window.addEventListener('popstate', () => {
+  if (skipPop > 0) { if (--skipPop === 0) flushPushes(); return; }
+  const name = layers.pop();
+  if (name && !closeByName(name) && layers.length) history.back();
+});
 function openSheet(title, sub, ...content) {
+  const wasHidden = $('#sheetBack').hidden;
   const s = $('#sheet'); s.replaceChildren(...[el('h2', {}, title), sub ? el('p', { class: 'sub' }, sub) : null, ...content].flat().filter(Boolean));
   s.setAttribute('aria-label', title);
   $('#sheetBack').hidden = false;
+  if (wasHidden) pushLayer('sheet');
   const first = s.querySelector('button, a, input'); if (first) first.focus();
 }
-function closeSheet() { $('#sheetBack').hidden = true; }
+function closeSheet() { if ($('#sheetBack').hidden) return; $('#sheetBack').hidden = true; dropLayer('sheet'); }
 $('#sheetBack').addEventListener('click', (e) => { if (e.target.id === 'sheetBack') closeSheet(); });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -414,6 +490,7 @@ function buildNav() {
   }
 }
 function go(view) {
+  if (state.view === 'playlist') dropLayer('playlist');
   if (view === 'home') { state.results = null; state.playlists = []; state.pl = null; $('#q').value = ''; $('#qClear').hidden = true; }
   state.view = view;
   if (view === 'library') loadLibrary();
@@ -644,6 +721,7 @@ function renderJobs(box) {
 // ---------- búsqueda, listas y descargas ----------
 async function doSearch(q) {
   q = q.trim(); if (!q || state.searching) return;
+  if (state.view === 'playlist') dropLayer('playlist');
   $('#q').value = q; $('#qClear').hidden = false;
   state.view = 'results'; state.pl = null; state.rf = 'all'; state.searching = true; $('#btnSearch').disabled = true;
   render(); window.scrollTo({ top: 0 });
@@ -661,6 +739,7 @@ $('#q').addEventListener('input', () => { $('#qClear').hidden = !$('#q').value; 
 $('#qClear').addEventListener('click', () => { $('#q').value = ''; $('#qClear').hidden = true; $('#q').focus(); });
 async function openPlaylist(stub) {
   const mine = { id: stub.id, title: stub.title, channel: stub.channel || '', count: stub.count || null, thumb: stub.thumb || null, items: null, error: null };
+  if (state.view !== 'playlist') pushLayer('playlist');
   state.pl = mine; state.view = 'playlist'; render(); window.scrollTo({ top: 0 });
   try {
     const d = await api('/api/playlist?id=' + encodeURIComponent(stub.id));
@@ -669,7 +748,7 @@ async function openPlaylist(stub) {
   } catch (e) { if (state.pl !== mine) return; mine.error = e.message; }
   if (state.view === 'playlist') render();
 }
-function closePlaylist() { state.pl = null; state.view = state.results !== null ? 'results' : 'home'; render(); window.scrollTo({ top: 0 }); }
+function closePlaylist(viaPop) { if (!viaPop) dropLayer('playlist'); state.pl = null; state.view = state.results !== null ? 'results' : 'home'; render(); window.scrollTo({ top: 0 }); }
 function downloadSheet(title, items) {
   const many = items.length > 1;
   const ff = state.status && state.status.ffmpeg, opts = [];
@@ -724,8 +803,11 @@ async function pollJobs() {
 // ---------- reproductor ----------
 const media = $('#media'), player = $('#player');
 let seeking = false, pendingSeek = 0;
-function setMode(m) {
+function setMode(m, viaPop) {
+  const was = state.mode;
   state.mode = m; player.className = m;
+  if (m === 'full' && was !== 'full') pushLayer('player');
+  else if (m !== 'full' && was === 'full' && !viaPop) dropLayer('player');
   document.body.classList.toggle('lock', m === 'full');
   if (m === 'full') { player.scrollTop = 0; renderQueue(); }
 }
@@ -748,7 +830,7 @@ function startTrack(t, seek = 0) {
     !t.online ? el('button', { class: 'btn soft', onclick: () => saveCopy(t.it) }, icon('download'), local ? 'Guardar copia' : 'Guardar aquí') : null,
     !t.online && local ? el('button', { class: 'btn soft', onclick: () => revealFile(t.it.key) }, icon('folder'), 'Mostrar en carpeta') : null,
   ].filter(Boolean));
-  $('#pSeek').value = 0; $('#mProg').style.width = '0'; $('#pCur').textContent = '0:00'; $('#pDur').textContent = '0:00';
+  $('#pSeek').value = 0; paintSeek(); $('#mProg').style.width = '0'; $('#pCur').textContent = '0:00'; $('#pDur').textContent = '0:00';
   media.src = t.src; media.play().catch(() => {});
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.sub || '', artwork: [{ src: t.thumb, sizes: '320x180', type: 'image/jpeg' }] });
@@ -771,6 +853,7 @@ function step(d) {
   state.qi = i; startTrack(state.queue[i]); return true;
 }
 function closePlayer() {
+  if (state.mode === 'full') { dropLayer('player'); state.mode = 'mini'; player.className = 'mini'; }
   state.current = null; state.queue = []; media.pause(); media.removeAttribute('src'); media.load();
   player.hidden = true; document.body.classList.remove('has-player', 'lock');
   if (state.view === 'library') renderContent();
@@ -781,6 +864,7 @@ function switchKind() {
   state.queue = state.queue.map((x) => (x.online ? streamTrack(x.r, kind) : x));
   startTrack(state.queue[state.qi], at || 0.001);
 }
+function paintSeek() { const k = $('#pSeek'); k.style.setProperty('--pct', (k.value / 10) + '%'); }
 const toggle = () => { if (media.paused) media.play().catch(() => {}); else media.pause(); };
 const prevTrack = () => { if (media.currentTime > 4 || !step(-1)) media.currentTime = 0; };
 $('#pPlay').addEventListener('click', toggle); $('#mPlay').addEventListener('click', toggle);
@@ -791,7 +875,16 @@ $('#pMin').addEventListener('click', (e) => { e.stopPropagation(); setMode('mini
 $('#pKind').addEventListener('click', switchKind);
 $('#mText').addEventListener('click', () => setMode('full'));
 $('#mText').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('full'); } });
-$('#stage').addEventListener('click', (e) => { if (e.target.closest('.p-min')) return; if (state.mode === 'mini') setMode('full'); else toggle(); });
+let tx = 0, ty = 0, tt = 0, swiped = false;
+$('#stage').addEventListener('touchstart', (e) => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, { passive: true });
+$('#stage').addEventListener('touchend', (e) => {
+  if (state.mode !== 'full' || Date.now() - tt > 700) return;
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (dy > 80 && dy > ax * 1.5) swiped = true, setMode('mini');
+  else if (ax > 80 && ax > ay * 1.5) swiped = true, step(dx < 0 ? 1 : -1);
+  if (swiped) setTimeout(() => { swiped = false; }, 400);
+}, { passive: true });
+$('#stage').addEventListener('click', (e) => { if (swiped || e.target.closest('.p-min')) return; if (state.mode === 'mini') setMode('full'); else toggle(); });
 $('#pFull').addEventListener('click', () => {
   if (media.requestFullscreen) media.requestFullscreen().catch(() => {});
   else if (media.webkitEnterFullscreen) media.webkitEnterFullscreen();
@@ -809,7 +902,8 @@ media.addEventListener('timeupdate', () => {
   const f = media.currentTime / media.duration;
   $('#mProg').style.width = (f * 100).toFixed(2) + '%';
   if (seeking) return;
-  $('#pSeek').value = Math.round(f * 1000); $('#pCur').textContent = fmt(media.currentTime);
+  $('#pSeek').value = Math.round(f * 1000); paintSeek(); $('#pCur').textContent = fmt(media.currentTime);
+  updatePosition(); prefetchNext();
 });
 media.addEventListener('ended', () => { if (!step(1)) syncPlay(false); });
 media.addEventListener('error', () => {
@@ -817,11 +911,34 @@ media.addEventListener('error', () => {
   $('#mSub').textContent = 'No se pudo reproducir';
   toast(state.current.online ? 'No se pudo reproducir en línea. Prueba a descargarlo.' : 'No se pudo reproducir este archivo.');
 });
-$('#pSeek').addEventListener('input', () => { seeking = true; if (media.duration) $('#pCur').textContent = fmt(($('#pSeek').value / 1000) * media.duration); });
+$('#pSeek').addEventListener('input', () => { seeking = true; paintSeek(); if (media.duration) $('#pCur').textContent = fmt(($('#pSeek').value / 1000) * media.duration); });
 $('#pSeek').addEventListener('change', () => { if (Number.isFinite(media.duration)) media.currentTime = ($('#pSeek').value / 1000) * media.duration; seeking = false; });
 if ('mediaSession' in navigator) {
-  navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
-  navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+  const on = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch { /* acción no soportada */ } };
+  on('play', () => media.play().catch(() => {}));
+  on('pause', () => media.pause());
+  on('previoustrack', () => step(-1));
+  on('nexttrack', () => step(1));
+  on('seekbackward', (d) => { media.currentTime = Math.max(0, media.currentTime - ((d && d.seekOffset) || 10)); });
+  on('seekforward', (d) => { if (Number.isFinite(media.duration)) media.currentTime = Math.min(media.duration, media.currentTime + ((d && d.seekOffset) || 10)); });
+  on('seekto', (d) => { if (d && Number.isFinite(d.seekTime)) media.currentTime = d.seekTime; });
+  media.addEventListener('play', () => { navigator.mediaSession.playbackState = 'playing'; });
+  media.addEventListener('pause', () => { navigator.mediaSession.playbackState = 'paused'; });
+}
+let lastPos = -1;
+function updatePosition() {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !Number.isFinite(media.duration) || !media.duration) return;
+  const sec = Math.floor(media.currentTime); if (sec === lastPos) return; lastPos = sec;
+  try { navigator.mediaSession.setPositionState({ duration: media.duration, playbackRate: media.playbackRate || 1, position: Math.min(media.currentTime, media.duration) }); } catch { /* sin datos aún */ }
+}
+// En la nube la canción siguiente tarda unos segundos en prepararse: se pide con antelación para que no haya pausa entre canciones.
+const prefetched = new Set();
+function prefetchNext() {
+  if (!state.status || state.status.local !== false || !media.duration || media.duration - media.currentTime > 40) return;
+  const nx = state.queue[state.qi + 1];
+  if (!nx || !nx.online || prefetched.has(nx.src)) return;
+  prefetched.add(nx.src);
+  fetch(nx.src, { headers: { Range: 'bytes=0-0' } }).catch(() => prefetched.delete(nx.src));
 }
 
 // ---------- estado, teléfono y salir ----------
@@ -895,14 +1012,16 @@ $('#btnInstall').addEventListener('click', async () => {
         el('li', {}, 'Toca el botón Compartir (el cuadro con una flecha hacia arriba).'),
         el('li', {}, 'Baja en el menú y toca "Añadir a pantalla de inicio".'),
         el('li', {}, 'Toca "Añadir". Tonada aparecerá con su ícono, como cualquier app.')),
-      el('p', { class: 'sub' }, 'La primera vez te pedirá el PIN que muestra la app en el PC.'), done);
+      el('p', { class: 'sub' }, location.protocol === 'https:' ? 'Abre la app instalada y entra con tu clave de acceso una sola vez.' : 'La primera vez te pedirá el PIN que muestra la app en el PC.'), done);
   }
   openSheet('Instalar en Android', 'Hazlo desde Chrome.',
     el('ol', { class: 'steps' },
       el('li', {}, 'Toca el menú ⋮ de Chrome (arriba a la derecha).'),
       el('li', {}, 'Toca "Instalar app" o, si no sale, "Añadir a la pantalla de inicio".'),
       el('li', {}, 'Confirma. Tonada quedará con su ícono entre tus apps.')),
-    el('p', { class: 'sub' }, 'Si solo te ofrece "Añadir a la pantalla de inicio", se abre con la barra del navegador. Para que se instale como app completa, abre chrome://flags, busca "Insecure origins treated as secure", actívala, escribe ' + location.origin + ' y reinicia Chrome.'),
+    location.protocol === 'http:'
+      ? el('p', { class: 'sub' }, 'Si solo te ofrece "Añadir a la pantalla de inicio", se abre con la barra del navegador. Para que se instale como app completa, abre chrome://flags, busca "Insecure origins treated as secure", actívala, escribe ' + location.origin + ' y reinicia Chrome.')
+      : null,
     done);
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { /* sin conexión segura: se puede usar igual */ });
